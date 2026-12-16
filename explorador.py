@@ -11,9 +11,11 @@ Como ele pensa
   depois MUTA as melhores (muda a faixa, troca a característica, põe/tira peça). Aprende quais
   características rendem e passa a sortear mais essas.
 - Juiz com régua cumulativa (quanto mais procura, mais exige):
-    1) descoberta 2005-2016 (ativos de estudo): t >= 3, positiva em >= 60% dos anos e dos ativos;
+    1) descoberta jun/2005-2016 (ativos de estudo): t >= 3, positiva em >= 60% dos anos e dos ativos;
     2) validação 2017-2020: t >= z(0,05 / total de candidatas JÁ validadas na vida do explorador);
-    3) cofre 2021-hoje + ativos do cofre: t >= z(0,05 / total de aberturas do cofre na vida).
+    3) cofre 2021-hoje (todos os ativos): t >= z(0,05 / total de aberturas do cofre na vida);
+    4) ativos nunca usados (WEGE3, LREN3, SUZB3, 2005-2020): positiva com t >= 1,65.
+  Execução realista: decide com o fechamento, compra na ABERTURA do dia seguinte, custo 0,10%.
   Achou no cofre -> grava em diario/explorador_achados.md e para (não opera nada).
 - Pede dados: diario/explorador_pedidos.json lista ativos que ele quer estudar (a rotina noturna
   exporta do Profit com profit_core.salvar_clipboard).
@@ -47,8 +49,9 @@ PARAR = DIARIO / "explorador_parar"
 LOG = DIARIO / "explorador_log.jsonl"
 MACRO = {"DI1FUT", "WDOFUT", "ISPFUT"}
 ATIVOS_COFRE = {"WEGE3", "LREN3", "SUZB3"}
-FIM_DESC, FIM_VAL = date(2016, 12, 31), date(2020, 12, 31)
+INICIO, FIM_DESC, FIM_VAL = date(2005, 6, 1), date(2016, 12, 31), date(2020, 12, 31)
 CUSTO = 0.10
+JUIZ = 2  # versão das regras do juiz (1 tinha o defeito do cofre com dados dos anos 90)
 SAIDAS = (3, 5, 10, 20)
 MIN_OPS = 150
 UNIVERSO = ["PETR4", "VALE3", "ITUB4", "BBAS3", "IRBR3", "BBDC4", "ITSA4", "ABEV3", "WEGE3", "SUZB3",
@@ -149,9 +152,12 @@ def carregar(hoje=None):
         s20 = _sma(c, 20)
         for i in range(205, len(ds)):
             d = ds[i]
+            if d < INICIO:
+                continue
             if d not in ob or ds[i - 1] not in ob or ds[i - 5] not in ob or ds[i - 20] not in ob:
                 continue
-            fut = {k: _pct(c[i + k], c[i]) - CUSTO for k in SAIDAS if i + k < len(c)}
+            # execução realista: decide à noite, compra na ABERTURA do dia seguinte, vende no fechamento de D+k
+            fut = {k: _pct(c[i + k], o[i + 1]) - CUSTO for k in SAIDAS if i + k < len(c)}
             if len(fut) < len(SAIDAS):
                 continue
             ret = {k: _pct(c[i], c[i - k]) for k in (1, 2, 3, 5, 10, 20, 60)}
@@ -196,7 +202,12 @@ def carregar(hoje=None):
                 f[f"S&P até ontem {k}d (%)"] = _pct(sp[spd[q - 1]], sp[spd[q - 1 - k]]) if q - 1 - k >= 0 else None
             if nomes is None:
                 nomes = list(f)
-            per = "cofre" if a in ATIVOS_COFRE else ("desc" if d <= FIM_DESC else "val" if d <= FIM_VAL else "cofre")
+            if d > FIM_VAL:
+                per = "cofre"            # 2021 em diante, todos os ativos
+            elif a in ATIVOS_COFRE:
+                per = "novos"            # ativos nunca usados, 2005-2020
+            else:
+                per = "desc" if d <= FIM_DESC else "val"
             linhas.append({"a": a, "d": d, "mes": (d.year, d.month), "ano": d.year, "per": per, "fut": fut})
             X.append([f.get(n) for n in nomes])
     return linhas, X, nomes
@@ -271,6 +282,8 @@ class Explorador:
             self.cortes.append(qs)
         self.cache = {}
         self.estado = json.loads(ESTADO.read_text(encoding="utf-8")) if ESTADO.exists() and not embaralhar else {}
+        if self.estado.get("juiz") != JUIZ:  # regras do juiz mudaram: começa a contagem do zero
+            self.estado = {"juiz": JUIZ}
         self.estado.setdefault("testes", 0)
         self.estado.setdefault("validadas", 0)
         self.estado.setdefault("cofre", 0)
@@ -386,7 +399,11 @@ class Explorador:
         zc = _z(0.05 / self.estado["cofre"])
         ids_c = frozenset.intersection(*[self._ids(p, "cofre") for p in combo])
         rc = avaliar(ids_c, self.linhas, "cofre", self.base, k, lado)
-        aprovado = bool(rc and rc["exc"] > 0 and rc["t"] >= zc)
+        ids_n = frozenset.intersection(*[self._ids(p, "novos") for p in combo])
+        rn = avaliar(ids_n, self.linhas, "novos", self.base, k, lado)
+        # aprovado só se funcionar no período recente (2021+) E nos ativos nunca vistos (2005-2020)
+        aprovado = bool(rc and rc["exc"] > 0 and rc["t"] >= zc and rn and rn["exc"] > 0 and rn["t"] >= 1.65)
+        rc = dict(rc, novos=rn) if rc else rc
         DIARIO.mkdir(exist_ok=True)
         with open(LOG, "a", encoding="utf-8") as f:
             f.write(json.dumps({"quando": datetime.now().isoformat(timespec="seconds"), "candidata": desc,
