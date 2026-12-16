@@ -1,10 +1,17 @@
 {
-  "versao": "1.0.0",
+  "versao": "1.1.0",
   "data": "2026-12-16",
   "notas": [
-    "App moderno com atualização automática",
-    "Calibração inteligente: o app detecta as janelas do Profit e você só clica",
-    "A IA pode calibrar sozinha pelo app Claude: \"Calibra o Profit sozinho\""
+    "Troca de ativo automática pela busca do gráfico (sem ALT, que abria o menu)",
+    "Memória que aprende: sinais conferidos em 1, 5 e 10 pregões, lições e propostas",
+    "Aprender com o passado: backtest exato com dados copiados do Profit (aprender_com_historico)",
+    "Pesquisa fora da amostra, saídas e macro (pesquisar_estrategia)",
+    "Motor de descoberta autônoma com cofre (descobrir_edge)",
+    "Conector recarrega o código sozinho e ganhou executar_acao (sem reiniciar o Claude)",
+    "Extensão ProfitIA.mcpb e CONSERTAR-CONECTOR.bat para quando o conector não aparece"
   ],
-  "fonte": {"repo": "sergiocordeirorabelo/axcapital", "ramo": "profit-ia"}
+  "fonte": {
+    "repo": "sergiocordeirorabelo/axcapital",
+    "ramo": "profit-ia"
+  }
 }

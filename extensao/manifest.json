@@ -1,0 +1,43 @@
+{
+  "manifest_version": "0.3",
+  "name": "profit",
+  "display_name": "Profit IA",
+  "version": "1.0.0",
+  "description": "Conector do Profit (Nelogica): a IA vê a tela, lê os painéis, troca de ativo e aplica a sua checklist. Não envia ordens.",
+  "author": { "name": "AX Capital" },
+  "server": {
+    "type": "python",
+    "entry_point": "server/launcher.py",
+    "mcp_config": {
+      "command": "${user_config.python}",
+      "args": ["${__dirname}/server/launcher.py"],
+      "env": { "PROFIT_IA_PASTA": "${user_config.pasta}", "PYTHONIOENCODING": "utf-8" }
+    }
+  },
+  "user_config": {
+    "python": {
+      "type": "string",
+      "title": "Python",
+      "description": "Caminho do python.exe que tem os componentes do Profit IA instalados.",
+      "default": "${HOME}\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "required": true
+    },
+    "pasta": {
+      "type": "string",
+      "title": "Pasta do projeto Profit IA",
+      "description": "Pasta onde está o servidor_mcp.py.",
+      "default": "${HOME}\\Downloads\\profit-ia\\profit-ia",
+      "required": true
+    }
+  },
+  "tools": [
+    { "name": "ler_regras", "description": "Lê a checklist de operação." },
+    { "name": "trocar_ativo", "description": "Troca o ativo no gráfico principal." },
+    { "name": "ver_paineis", "description": "Print dos painéis calibrados." },
+    { "name": "ver_tela", "description": "Print da janela do Profit." },
+    { "name": "registrar_leitura", "description": "Grava a leitura no diário." },
+    { "name": "diagnostico", "description": "Confere Profit e calibração." }
+  ],
+  "compatibility": { "platforms": ["win32"] },
+  "license": "UNLICENSED"
+}

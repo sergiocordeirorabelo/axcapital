@@ -118,11 +118,9 @@ class Profit:
         try:
             j.activate()
         except Exception:
-            pyautogui.press("alt")  # contorna bloqueio do Windows ao trocar o foco
-            try:
-                j.activate()
-            except Exception:
-                pass
+            # Não aperta ALT: no Profit isso abre o menu e "rouba" o que for digitado.
+            # Um clique dentro da janela (feito pelas próprias ações) já traz o foco.
+            pass
         time.sleep(0.3)
         return j
 
@@ -219,25 +217,22 @@ class Profit:
         time.sleep(0.3)
 
     def trocar_ativo(self, ticker: str):
-        """Troca o ativo como um humano: clica no gráfico (ou no campo Ticker) e digita."""
+        """Troca o ativo como um humano: clica no NOME do ativo no topo do gráfico principal,
+        espera abrir a janela "Busque Ativos", digita o código e aperta Enter.
+        (Digitar direto no gráfico ou no campo Ticker não funciona neste Profit.)"""
         ticker = ticker.strip().upper()
         self.focar()
-        campo = self.cfg.get("campo_ticker")
-        if campo:
-            ax, ay = self._abs_de_config(campo["x"], campo["y"])
-            pyautogui.click(ax, ay)
-            time.sleep(0.2)
-            pyautogui.hotkey("ctrl", "a")
-        else:
-            nome = self.cfg.get("painel_principal", "diario_preco")
-            p = self.cfg["paineis"][nome]
-            ax, ay = self._abs_de_config(p["x"] + p["w"] // 2, p["y"] + int(p["h"] * 0.4))
-            pyautogui.click(ax, ay)
-            time.sleep(0.2)
-        pyautogui.write(ticker, interval=0.06)
-        time.sleep(0.7)
+        nome = self.cfg.get("painel_principal", "diario_preco")
+        p = self.cfg["paineis"][nome]
+        off = self.cfg.get("busca_offset", {"dx": 77, "dy": 35})
+        ax, ay = self._abs_de_config(p["x"] + int(off["dx"]), p["y"] + int(off["dy"]))
+        pyautogui.click(ax, ay)              # abre "Busque Ativos, Períodos ou Indicadores"
+        time.sleep(float(self.cfg.get("espera_busca", 1.5)))
+        pyautogui.write(ticker, interval=0.06)  # sem focar() de novo: isso fecharia a busca
+        time.sleep(1.5)                      # a lista filtra; o código exato fica em 1º
         pyautogui.press("enter")
         time.sleep(float(self.cfg.get("espera_apos_trocar", 3.0)))
+        pyautogui.moveTo(ax, ay - 40)        # tira o mouse de cima do gráfico (não prende a mira)
 
     def rolar_historico(self, painel: str, candles: int = 20, para_tras: bool = True):
         """Arrasta o gráfico para os lados para ver a história (como um humano faz)."""
