@@ -232,7 +232,21 @@ class Profit:
         time.sleep(1.5)                      # a lista filtra; o código exato fica em 1º
         pyautogui.press("enter")
         time.sleep(float(self.cfg.get("espera_apos_trocar", 3.0)))
-        pyautogui.moveTo(ax, ay - 40)        # tira o mouse de cima do gráfico (não prende a mira)
+        self.mira_no_ultimo_candle()
+
+    def mira_no_ultimo_candle(self):
+        """Estaciona o mouse sobre o último candle do gráfico principal: a mira (sincronizada entre
+        as janelas) fica no dia de HOJE e os cabeçalhos mostram os valores de hoje, sem balões."""
+        nome = self.cfg.get("painel_principal", "diario_preco")
+        p = self.cfg["paineis"][nome]
+        fx = float(self.cfg.get("x_ultimo_candle", 0.744))  # fração da largura do painel
+        ax, ay = self._abs_de_config(p["x"] + int(p["w"] * fx), p["y"] + int(p["h"] * 0.45))
+        pyautogui.moveTo(ax, ay)
+        time.sleep(0.3)
+        pyautogui.press("esc")  # solta a mira que o clique no nome do ativo deixa presa
+        time.sleep(0.4)
+        return ("Mira solta no gráfico principal (cabeçalho = hoje). Nas outras janelas, leia HOJE "
+                "pelas etiquetas pretas do eixo e pela variação % da aba.")
 
     def rolar_historico(self, painel: str, candles: int = 20, para_tras: bool = True):
         """Arrasta o gráfico para os lados para ver a história (como um humano faz)."""
