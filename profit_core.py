@@ -292,3 +292,35 @@ def salvar_captura(img: Image.Image, ativo: str, painel: str) -> Path:
     arq = pasta / f"{ativo}_{agora.strftime('%H%M%S')}_{painel}.png"
     img.save(arq)
     return arq
+
+
+def salvar_clipboard(nome_arquivo: str) -> str:
+    """Salva o que o Profit copiou em 'Copiar estudos para o Excel' como historico/hist_ATIVO.txt
+    (gráfico de preço) ou historico/obv_ATIVO.txt (janela de indicadores, com o mouse sobre o OBV).
+    Confere o cabeçalho antes de gravar, para não salvar a coisa errada."""
+    import re
+    import tkinter
+    nome = nome_arquivo.strip()
+    m = re.fullmatch(r"(hist|obv)_([A-Z0-9]{4,8})\.txt", nome)
+    if not m:
+        return "Nome inválido. Use hist_ATIVO.txt ou obv_ATIVO.txt (ex.: hist_B3SA3.txt)."
+    raiz = tkinter.Tk()
+    raiz.withdraw()
+    try:
+        texto = raiz.clipboard_get()
+    except tkinter.TclError:
+        return "A área de transferência está vazia ou não tem texto."
+    finally:
+        raiz.destroy()
+    linhas = texto.replace("\r\n", "\n").strip().split("\n")
+    cab = linhas[0].split("\t") if linhas else []
+    esperado = ("Data", "Abertura") if m.group(1) == "hist" else ("Data", "OBV")
+    if tuple(cab[:2]) != esperado:
+        return (f"Não salvei: o conteúdo copiado começa com {cab[:3]} e para {nome} deveria começar com "
+                f"{list(esperado)}. Copie da janela certa e tente de novo.")
+    if len(linhas) < 300:
+        return f"Não salvei: só {len(linhas)} linhas (o gráfico precisa estar no diário com histórico longo)."
+    pasta = BASE / "historico"
+    pasta.mkdir(exist_ok=True)
+    (pasta / nome).write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    return f"Salvo {pasta / nome}: {len(linhas) - 1} dias, de {linhas[-1].split(chr(9))[0]} a {linhas[1].split(chr(9))[0]}."
