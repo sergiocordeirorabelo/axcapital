@@ -1,0 +1,10 @@
+{
+  "versao": "1.0.0",
+  "data": "2026-12-16",
+  "notas": [
+    "App moderno com atualização automática",
+    "Calibração inteligente: o app detecta as janelas do Profit e você só clica",
+    "A IA pode calibrar sozinha pelo app Claude: \"Calibra o Profit sozinho\""
+  ],
+  "fonte": {"repo": "sergiocordeirorabelo/axcapital", "ramo": "profit-ia"}
+}

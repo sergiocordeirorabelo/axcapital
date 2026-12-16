@@ -1,0 +1,57 @@
+==========================================================
+  PROFIT IA - COMECE AQUI  (4 passos, sem chave de API)
+==========================================================
+
+ANTES: tenha o app Claude para desktop instalado
+       (claude.ai/download) e entre com a sua conta.
+
+PASSO 1 - Abra o Profit na conta SIMULADOR, com a sua tela
+          montada e a janela MAXIMIZADA.
+
+PASSO 2 - De dois cliques em INSTALAR.bat
+          Ele instala tudo, liga o conector no app Claude,
+          cria o atalho "Profit IA" na Area de Trabalho e
+          abre o app.
+
+PASSO 3 - No app Profit IA, clique em CALIBRAR.
+          O app detecta as janelas do Profit sozinho: e so
+          clicar em cada painel pedido. (Ou, no app Claude,
+          peca: "Calibra o Profit sozinho".)
+
+PASSO 4 - Feche o app Claude POR COMPLETO (inclusive o icone
+          perto do relogio) e abra de novo. Numa conversa
+          nova, peca por exemplo:
+
+   "Usa o conector do Profit: le minhas regras e analisa IRBR3."
+
+   (o app Profit IA tem esses pedidos prontos com botao Copiar)
+
+----------------------------------------------------------
+ATUALIZACOES: automaticas. Quando houver versao nova, o app
+mostra um aviso com o botao "Atualizar agora". Sua calibracao,
+regras e diario nunca sao apagados.
+
+NO DIA A DIA: abra pelo atalho "Profit IA" na Area de Trabalho.
+
+  Inicio .......... situacao do sistema e pedidos prontos
+  Analisar ........ lista de ativos e resultados coloridos
+  Historico ....... a sua regra funcionou no passado?
+  Diario .......... tudo o que a IA leu, com os prints
+  Regras .......... a checklist que a IA aplica
+  Configuracoes ... chave de API, Telegram e ajustes
+
+MODO AUTOMATICO (o sistema roda sozinho no pregao)
+  Precisa de chave de API, cobrada a parte da assinatura.
+  Salve a chave em Configuracoes; depois use Analisar.
+
+SEGURANCA
+  - O sistema NAO envia ordens. Ele analisa; quem opera e voce.
+  - Enquanto ele mexe no Profit, nao use o mouse.
+  - Para parar na hora: botao PARAR no app, ou leve o mouse
+    ao canto SUPERIOR ESQUERDO da tela.
+
+SE ALGO NAO FUNCIONAR
+  - No app, Inicio > Testar conexao. Os prints ficam em
+    Diario > Abrir prints.
+  - Mande o print do erro para o Claude que ele corrige.
+==========================================================

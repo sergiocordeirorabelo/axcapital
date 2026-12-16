@@ -1,0 +1,30 @@
+{
+  "titulo_janela": "Profit",
+  "painel_principal": "diario_preco",
+  "campo_ticker": null,
+  "espera_apos_trocar": 3.0,
+  "largura_max_imagem": 1568,
+  "px_por_candle": 8,
+  "candles_por_janela": 40,
+  "limite_juros_parado": 0.20,
+  "limite_dolar_sobe": 0.50,
+  "teclas_bloqueadas": [],
+  "paineis": {},
+  "paineis_para_analise": [
+    "diario_preco",
+    "diario_indicadores",
+    "semanal_preco",
+    "semanal_indicadores",
+    "mensal_preco",
+    "mensal_indicadores",
+    "juros_di1",
+    "dolar_wdo",
+    "sp500"
+  ],
+  "lista_ativos": ["IRBR3", "PETR4", "VALE3", "ITUB4", "BBAS3"],
+  "modelo": "claude-sonnet-5-5",
+  "horario_inicio": "10:05",
+  "horario_fim": "17:50",
+  "telegram_token": "",
+  "telegram_chat_id": ""
+}

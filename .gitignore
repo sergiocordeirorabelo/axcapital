@@ -1,0 +1,6 @@
+__pycache__/
+config.json
+chave_api.txt
+regras.md
+diario/
+.backup/
